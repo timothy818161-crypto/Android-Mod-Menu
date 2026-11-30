@@ -2,7 +2,7 @@ name: Build LGL Mod Menu
 on:
   push:
     branches: [ "main", "master" ]
-  workflow_dispatch:
+  workflow_dispatch 
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,11 +12,9 @@ jobs:
     uses: actions/setup-java@v4
     with:
       java-version: '17'
-      distribution: 'temurin'
-
-  - name: Grant execute permission for gradlew
+      distribution: 'temurin
+   - name: Grant execute permission for gradlew
     run: chmod +x gradlew
-
   - name: Build Debug APK
     run: ./gradlew assembleDebug
 
