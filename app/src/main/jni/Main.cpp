@@ -19,7 +19,15 @@
 #include "dobby.h"
 
 int scoreMul = 1, coinsMul = 1;
+bool forceIsInGoal = false;
 
+bool (*old_IsInGoal)(void *player);
+bool IsInGoal(void *player) {
+    if (player != nullptr && forceIsInGoal) {
+        return true;
+    }
+    return old_IsInGoal(player);
+}
 // Do not change or translate the first text unless you know what you are doing
 // Assigning feature numbers is optional. Without it, it will automatically count for you, starting from 0
 // Assigned feature numbers can be like any numbers 1,3,200,10... instead in order 0,1,2,3,4,5...
@@ -31,6 +39,7 @@ jobjectArray GetFeatureList(JNIEnv *env, jobject context) {
     jobjectArray ret;
 
     const char *features[] = {
+	OBFUSCATE("200_Toggle_Force IsInGoal"),
             OBFUSCATE("Toggle_No death"),
             OBFUSCATE("Button_Start Invcibility (30 sec duration)"),
             OBFUSCATE("SeekBar_Score multiplier_1_100"),
@@ -97,6 +106,9 @@ bool btnPressed = false;
 void Changes(JNIEnv *env, jclass clazz, jobject obj, jint featNum, jstring featName, jint value, jlong Lvalue, jboolean boolean, jstring text) {
 
     switch (featNum) {
+		case 200:
+    forceIsInGoal = boolean;
+    break;
         case 0:
             // offset, hex
             PATCH_SWITCH(targetLibName, "0x1079728", "C0 03 5F D6", boolean);
@@ -243,8 +255,8 @@ void hack_thread() {
     //Il2Cpp: Use RVA offset
     StartInvcibility = (void (*)(void *, float)) getAbsoluteAddress(targetLibName, OBFUSCATE("0x107A3BC"));
     StartInvcibility = (void (*)(void *, float)) getAbsoluteAddress(targetLibName, OBFUSCATE("_characterPlayer_Update"));
-
     HOOK(targetLibName, "0x107A2FC", AddCoins, old_AddCoins);
+	HOOK(targetLibName, "0x1b2cdfc", IsInGoal, old_IsInGoal);
 
     // HOOK(targetLibName, "0x107A2E0", AddScore, old_AddScore);
     // === This function was completely replaced with super-macro `install_hook_name` from dobby.h ===
